@@ -1,0 +1,34 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>حكاية كورة</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#06172c;color:white;font-family:Arial;overflow:hidden}
+#intro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#061b48,#0875d1);z-index:3;text-align:center}
+.logo{width:112px;height:112px;border-radius:28px;background:linear-gradient(145deg,#fff,#d7eaff);color:#0755ae;display:grid;place-items:center;font-size:30px;font-weight:bold;box-shadow:0 10px 30px #001b48}
+h1{font-size:29px;margin:22px 10px 5px}button{border:0;border-radius:18px;background:#0876df;color:white;padding:14px 25px;font-size:19px;font-weight:bold;margin:10px}
+#hud{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:center;gap:18px;z-index:2;font-size:18px;text-shadow:0 2px 3px #000}
+canvas{width:100vw;height:100vh;display:block;touch-action:none}
+#controls{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
+.pad{width:118px;height:118px;border-radius:50%;background:#ffffff35;border:2px solid #ffffff80;display:grid;place-items:center;font-size:25px;pointer-events:auto;touch-action:none}
+.actions{display:grid;grid-template-columns:repeat(2,66px);gap:10px;pointer-events:auto}.actions button{width:66px;height:66px;padding:0;border-radius:50%;background:#ffffff40;border:2px solid #ffffffaa;font-size:15px;margin:0;touch-action:none}
+#hint{position:absolute;bottom:145px;left:0;right:0;text-align:center;font-size:13px;color:#e6f4ff}
+</style>
+<div id="intro"><div class="logo">يوسف<br>⚽</div><h1>حكاية كورة مع يوسف إبراهيم</h1><p>مباراة كورة سريعة</p><button onclick="start()">ابدأ المباراة</button></div>
+<div id="hud"><span id="score">الأزرق 0 - 0 الأحمر</span><span id="clock">90:00</span></div><canvas id="field"></canvas>
+<div id="hint">حرّك اللاعب بالقرص • مرّر أو سدّد</div>
+<div id="controls"><div class="pad" id="stick">✥</div><div class="actions"><button id="pass">تمرير</button><button id="shoot">تسديد</button></div></div>
+<script>
+const c=document.getElementById('field'),ctx=c.getContext('2d');let W,H,started=false,px=.5,py=.72,bx=.5,by=.55,vx=0,vy=0,score=0,enemy=0,t=0,joy={x:0,y:0};
+function resize(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio}onresize=resize;resize();
+function field(){ctx.fillStyle='#147a36';ctx.fillRect(0,0,W,H);let x=W*.12,y=H*.08,w=W*.76,h=H*.84;for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#16823a':'#197f39';ctx.fillRect(x+i*w/8,y,w/8,h)}
+ctx.strokeStyle='#e9ffe9';ctx.lineWidth=3*devicePixelRatio;ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(W/2,y);ctx.lineTo(W/2,y+h);ctx.stroke();ctx.beginPath();ctx.arc(W/2,H/2,w*.105,0,7);ctx.stroke();ctx.strokeRect(W*.34,y,W*.32,H*.14);ctx.strokeRect(W*.34,y+h-H*.14,W*.32,H*.14);ctx.strokeRect(W*.43,y,w*.14,H*.035);ctx.strokeRect(W*.43,y+h-H*.035,w*.14,H*.035)}
+function player(x,y,color,r=13){ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x+3,y+8,r*1.2,r*.6,0,0,7);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y-3,r*.35,0,7);ctx.fill()}
+function draw(){ctx.setTransform(1,0,0,1,0,0);field();let sx=W*.12,sy=H*.08,sw=W*.76,sh=H*.84;
+for(let i=0;i<5;i++){player(sx+sw*(.18+i*.16),sy+sh*(.28+(i%2)*.12),'#d92727',12*devicePixelRatio);player(sx+sw*(.2+i*.15),sy+sh*(.67+(i%2)*.08),'#166de0',12*devicePixelRatio)}
+player(px*W,py*H,'#064fc2',16*devicePixelRatio);ctx.fillStyle='white';ctx.beginPath();ctx.arc(bx*W,by*H,7*devicePixelRatio,0,7);ctx.fill();ctx.strokeStyle='#111';ctx.stroke();requestAnimationFrame(draw)}
+function start(){document.getElementById('intro').style.display='none';started=true;draw();setInterval(()=>{if(started){t++;document.getElementById('clock').textContent=Math.max(0,90-Math.floor(t/60))+':'+String(59-t%60).padStart(2,'0');}},1000)}
+function move(){if(!started)return;px=Math.max(.15,Math.min(.85,px+joy.x*.004));py=Math.max(.12,Math.min(.88,py+joy.y*.004));if(Math.hypot(px-bx,py-by)<.055){bx=px+Math.random()*.04-.02;by=py-.035} }
+setInterval(move,30);
+let stick=document.getElementById('stick'),active=false;function setJoy(e){let r=stick.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2),m=Math.max(1,Math.hypot(x,y));joy={x:x/m,y:y/m}}
+stick.onpointerdown=e=>{active=true;stick.setPointerCapture(e.pointerId);setJoy(e)};stick.onpointermove=e=>{if(active)setJoy(e)};stick.onpointerup=stick.onpointercancel=()=>{active=false;joy={x:0,y:0}};
+document.getElementById('shoot').onclick=()=>{if(started&&Math.hypot(px-bx,py-by)<.18){by=.10; if(Math.random()>.42){score++;document.getElementById('score').textContent=`الأزرق ${score} - ${enemy} الأحمر`} bx=.5;by=.55}};
+document.getElementById('pass').onclick=()=>{if(started){bx=px;by=py-.08}};
+</script></html>
